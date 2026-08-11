@@ -1,20 +1,29 @@
-apiVersion: v1
-kind: Pod
+apiVersion: apps/v1
+kind: Deployment
 metadata:
-  labels:
-    app: intruder
   name: intruder
   namespace: policy-test
+  labels:
+    app: intruder
 spec:
-  containers:
-  - image: busybox
-    name: intruder
-    command:
-      - /bin/sh
-      - -c
-      - sleep 1000000
-  tolerations:
-  - key: "poolType"
-    operator: "Equal"
-    effect: "NoSchedule"
-    value: "cpu"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: intruder
+  template:
+    metadata:
+      labels:
+        app: intruder
+    spec:
+      containers:
+      - name: intruder
+        image: busybox
+        command:
+        - /bin/sh
+        - -c
+        - sleep 1000000
+      tolerations:
+      - key: "poolType"
+        operator: "Equal"
+        value: "cpu"
+        effect: "NoSchedule"
