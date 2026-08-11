@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    app: intruder
+  name: intruder
+  namespace: policy-test
+spec:
+  containers:
+  - image: busybox
+    name: intruder
+    command:
+      - /bin/sh
+      - -c
+      - sleep 1000000
+  tolerations:
+  - key: "poolType"
+    operator: "Equal"
+    effect: "NoSchedule"
+    value: "cpu"
