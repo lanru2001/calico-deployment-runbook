@@ -1,4 +1,4 @@
-# Calico deployment runbook - Enable Calico in EKS managed Kubernetes service. 
+##  Calico deployment runbook - Enable Calico in EKS managed Kubernetes service. 
 
 EKS has built-in support for Calico, providing a robust implementation of the full Kubernetes Network Policy API. EKS users wanting to go beyond Kubernetes network policy capabilities can make full use of the Calico Network Policy API.
 
