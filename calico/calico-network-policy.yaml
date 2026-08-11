@@ -1,0 +1,18 @@
+# This policy which denies all ingress to web by default, and only allows traffic from pods labeled app=client
+apiVersion: projectcalico.org/v3
+kind: NetworkPolicy
+metadata:
+  name: allow-client-only
+  namespace: policy-test
+spec:
+  selector: app == 'web'
+  types:
+    - Ingress
+  ingress:
+    - action: Allow
+      protocol: TCP
+      source:
+        selector: app == 'client'
+      destination:
+        ports:
+          - 80
