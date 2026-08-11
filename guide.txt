@@ -6,44 +6,71 @@ Tested against: EKS cluster running the AWS VPC CNI alongside Calico, Calico api
 
 ---
 
-## 1. Prerequisites
+## Prerequisites
 
 - `kubectl` access with cluster-admin permissions
 - A cluster with the AWS VPC CNI (or your CNI of choice) already installed for pod networking
 - No conflicting network policy enforcement already active (see **Known Issue** below if using EKS)
 
-> **Known issue on EKS:** If the AWS VPC CNI's own network policy agent (`aws-node` with `ENABLE_NETWORK_POLICY=true`) is enabled, it can conflict with Calico's policy enforcement on the same node, causing intermittent pod sandbox errors (`failed to setup network policy`) during scheduling. Disable AWS-native network policy enforcement if Calico is your policy engine of record.
+1. Configure AWS VPC CNI to annotate Pods with their IPs. Note the requirement to grant the "patch" permission to the aws-node daemon set to avoid permission errors. This setting ensures that pod IPs propagate quickly from AWS VPC CNI to Calico
+```bash
+cat << EOF > append.yaml
+- apiGroups:
+  - ""
+  resources:
+  - pods
+  verbs:
+  - patch
+EOF
+kubectl apply -f <(cat <(kubectl get clusterrole aws-node -o yaml) append.yaml)
+kubectl set env  -n kube-system daemonset/aws-node ANNOTATE_POD_IP=true
+```
 
----
-
-## 2. Install Calico via the Tigera Operator
+## 2. Install the Tigera Operator and custom resource definitions.
 
 ```bash
-# 1. Install the Tigera operator and CRDs
+# i. Install the Tigera operator and CRDs
+kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.32.1/manifests/v1_crd_projectcalico_org.yaml
 kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.32.1/manifests/tigera-operator.yaml
 
-# 2. Apply the Installation and APIServer custom resources
+# ii. Configure the Calico installation. (Apply the Installation and APIServer custom resources)
 #    (adjust the CIDR to match your cluster's pod network range)
-cat <<EOF | kubectl apply -f -
+kubectl create -f - <<EOF
 apiVersion: operator.tigera.io/v1
 kind: Installation
 metadata:
   name: default
 spec:
+  kubernetesProvider: EKS
+  cni:
+    type: AmazonVPC
   calicoNetwork:
-    ipPools:
-      - name: default-ipv4-ippool
-        blockSize: 26
-        cidr: 192.168.0.0/16
-        encapsulation: VXLANCrossSubnet
-        natOutgoing: Enabled
-        nodeSelector: all()
+    bgp: Disabled
 ---
+
+# This section configures the Calico API server.
+# For more information, see: https://docs.tigera.io/calico/latest/reference/installation/api#operator.tigera.io/v1.APIServer
 apiVersion: operator.tigera.io/v1
 kind: APIServer
 metadata:
   name: default
 spec: {}
+
+---
+
+# Configures the Calico Goldmane flow aggregator.
+apiVersion: operator.tigera.io/v1
+kind: Goldmane
+metadata:
+  name: default
+
+---
+
+# Configures the Calico Whisker observability UI.
+apiVersion: operator.tigera.io/v1
+kind: Whisker
+metadata:
+  name: default
 EOF
 ```
 
