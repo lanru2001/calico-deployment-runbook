@@ -1,16 +1,29 @@
-apiVersion: v1
-kind: Pod
+apiVersion: apps/v1
+kind: Deployment
 metadata:
-  labels:
-    app: web
   name: web
   namespace: policy-test
+  labels:
+    app: web
 spec:
-  containers:
-  - image: nginx
-    name: web
-  tolerations:
-  - key: "poolType"
-    operator: "Equal"
-    effect: "NoSchedule"
-    value: "service"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+      - name: web
+        image: nginx
+        command:
+        - "/bin/sh"
+        - "-c"
+        - "tail -f /var/log/nginx"
+      tolerations:
+      - key: "poolType"
+        operator: "Equal"
+        value: "service"
+        effect: "NoSchedule"
