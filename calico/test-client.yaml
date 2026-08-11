@@ -1,20 +1,30 @@
-apiVersion: v1
-kind: Pod
+apiVersion: apps/v1
+kind: Deployment
 metadata:
-  labels:
-    app: client
   name: client
   namespace: policy-test
+  labels:
+    app: client
 spec:
-  containers:
-  - image: busybox
-    name: client
-    command:
-      - /bin/sh
-      - -c
-      - sleep 10000
-  tolerations:
-  - key: "poolType"
-    operator: "Equal"
-    effect: "NoSchedule"
-    value: "service"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: client
+  template:
+    metadata:
+      labels:
+        app: client
+    spec:
+      containers:
+      - name: client
+        image: busybox
+        command:
+        - /bin/sh
+        - -c
+        - sleep 1000000
+      tolerations:
+      - key: "poolType"
+        operator: "Equal"
+        value: "cpu"
+        effect: "NoSchedule"
+
