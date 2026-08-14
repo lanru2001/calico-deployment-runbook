@@ -4,7 +4,7 @@ EKS has built-in support for Calico, providing a robust implementation of the fu
 
 Calico can also be used for networking on EKS in place of the default AWS VPC networking without the need to use IP addresses from the underlying VPC. This allows you to take advantage of the full set of Calico networking features, including Calico's flexible IP address management capabilities.
 
-# Calico Deployment Runbook (Tigera Operator, Manifest Install)
+## Calico Deployment Runbook (Tigera Operator, Manifest Install)
 
 This runbook covers installing Calico via the Tigera operator manifest, verifying a healthy deployment, and testing that network policy enforcement actually works.
 
