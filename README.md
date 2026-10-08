@@ -18,7 +18,10 @@ Tested against: EKS cluster running the AWS VPC CNI alongside Calico, Calico api
 - A cluster with the AWS VPC CNI (or your CNI of choice) already installed for pod networking
 - No conflicting network policy enforcement already active (see **Known Issue** below if using EKS)
 
-## 1. Configure AWS VPC CNI to annotate Pods with their IPs. Note the requirement to grant the "patch" permission to the aws-node daemon set to avoid permission errors. This setting ensures that pod IPs propagate quickly from AWS VPC CNI to Calico
+## 1. Configure AWS VPC CNI to annotate Pods with their IPs. 
+
+Note: The requirement to grant the "patch" permission to the aws-node daemonset to avoid permission errors. This setting ensures that pod IPs propagate quickly from AWS VPC CNI to Calico.
+
 ```bash
 cat << EOF > append.yaml
 - apiGroups:
@@ -28,6 +31,7 @@ cat << EOF > append.yaml
   verbs:
   - patch
 EOF
+
 kubectl apply -f <(cat <(kubectl get clusterrole aws-node -o yaml) append.yaml)
 kubectl set env  -n kube-system daemonset/aws-node ANNOTATE_POD_IP=true
 ```
